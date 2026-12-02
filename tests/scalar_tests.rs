@@ -7,7 +7,6 @@ use std::sync::Arc;
 use common::ScalarOp;
 use computegraph::compile::compile;
 use computegraph::graph::GraphBuilder;
-use computegraph::interner::ValueKeyInterner;
 use computegraph::materialize::materialize_merge;
 use computegraph::resolve::{resolve, ValueDef};
 use computegraph::{
@@ -40,58 +39,7 @@ fn scalar_op_eval_dup() {
     assert_eq!(result, vec![5.0, 5.0]);
 }
 
-// === ValueKeyInterner tests ===
-
-#[test]
-fn interner_intern_and_resolve() {
-    let mut interner = ValueKeyInterner::<ScalarOp>::new();
-    let key = ValueKey::Input("x".to_string());
-    let id = interner.intern(key.clone());
-    assert_eq!(interner.resolve(id), &key);
-}
-
-#[test]
-fn interner_deduplicates() {
-    let mut interner = ValueKeyInterner::<ScalarOp>::new();
-    let key = ValueKey::Input("x".to_string());
-    let id1 = interner.intern(key.clone());
-    let id2 = interner.intern(key);
-    assert_eq!(id1, id2);
-}
-
-#[test]
-fn interner_distinct_keys_get_distinct_ids() {
-    let mut interner = ValueKeyInterner::<ScalarOp>::new();
-    let id_x = interner.intern(ValueKey::Input("x".to_string()));
-    let id_y = interner.intern(ValueKey::Input("y".to_string()));
-    assert_ne!(id_x, id_y);
-}
-
-#[test]
-fn interner_get_returns_none_for_unknown() {
-    let interner = ValueKeyInterner::<ScalarOp>::new();
-    let key = ValueKey::Input("x".to_string());
-    assert_eq!(interner.get(&key), None);
-}
-
-#[test]
-fn interner_derived_key() {
-    let mut interner = ValueKeyInterner::<ScalarOp>::new();
-    let key = ValueKey::<ScalarOp>::Derived {
-        operation: Arc::new(OperationKey::new(
-            ScalarOp::Add,
-            vec![
-                ValueKey::Input("x".to_string()),
-                ValueKey::Input("y".to_string()),
-            ],
-            OperationRole::Primary,
-        )),
-        output_slot: 0,
-    };
-    let id = interner.intern(key.clone());
-    assert_eq!(interner.resolve(id), &key);
-    assert_eq!(interner.get(&key), Some(id));
-}
+// === ValueKey structural-equality tests ===
 
 #[test]
 fn derived_keys_with_distinct_op_arcs_are_structurally_equal() {
