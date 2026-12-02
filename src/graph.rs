@@ -1,16 +1,14 @@
 use std::sync::Arc;
 
 use crate::traits::GraphOperation;
-use crate::types::{
-    LocalOperationId, LocalValueId, OperationKey, OperationRole, ValueKey, ValueRef,
-};
+use crate::types::{LocalValueId, OperationKey, OperationRole, ValueKey, ValueRef};
 
 /// A value node in a graph.
 pub struct ValueNode<Op: GraphOperation> {
     /// Cross-graph structural identity.
     pub key: ValueKey<Op>,
     /// `None` for graph inputs; `Some((op_id, output_slot))` for produced values.
-    pub producer: Option<(LocalOperationId, usize)>,
+    pub producer: Option<(usize, usize)>,
 }
 
 /// An operation node in a graph.

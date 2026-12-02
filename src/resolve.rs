@@ -20,31 +20,16 @@ pub enum ValueDef<Op: GraphOperation> {
     },
 }
 
-/// Trait for resolving [`ValueKey`] to its definition.
-pub trait Resolver<Op: GraphOperation> {
-    fn resolve_value(&self, key: &ValueKey<Op>) -> Option<ValueDef<Op>>;
-}
-
 /// Logical traversal view over one or more graphs.
 pub struct ResolvedView<Op: GraphOperation> {
     pub roots: Vec<Arc<Graph<Op>>>,
-    resolver: Box<dyn Resolver<Op>>,
+    definitions: HashMap<ValueKey<Op>, ValueDef<Op>>,
 }
 
 impl<Op: GraphOperation> ResolvedView<Op> {
     /// Resolves a global value key to its logical definition.
     pub fn resolve_value(&self, key: &ValueKey<Op>) -> Option<ValueDef<Op>> {
-        self.resolver.resolve_value(key)
-    }
-}
-
-struct HashMapResolver<Op: GraphOperation> {
-    map: HashMap<ValueKey<Op>, ValueDef<Op>>,
-}
-
-impl<Op: GraphOperation> Resolver<Op> for HashMapResolver<Op> {
-    fn resolve_value(&self, key: &ValueKey<Op>) -> Option<ValueDef<Op>> {
-        self.map.get(key).cloned()
+        self.definitions.get(key).cloned()
     }
 }
 
@@ -59,7 +44,7 @@ pub fn resolve<Op: GraphOperation>(roots: Vec<Arc<Graph<Op>>>) -> ResolvedView<O
 
     ResolvedView {
         roots,
-        resolver: Box::new(HashMapResolver { map }),
+        definitions: map,
     }
 }
 

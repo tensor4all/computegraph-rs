@@ -7,9 +7,6 @@ use crate::traits::GraphOperation;
 /// Graph-local value identifier.
 pub type LocalValueId = usize;
 
-/// Graph-local operation identifier.
-pub type LocalOperationId = usize;
-
 /// Describes the role an operation plays in a graph.
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum OperationRole {
